@@ -1,0 +1,152 @@
+---
+title: "Scooby-Doo: Most Likely To...Awards"
+author: JO Sanchez
+format: 
+  revealjs:
+    footer: "R and RStudio Project: Analytics"
+    transition: slide
+    title-slide-attributes: 
+      data-background-image: scooby_background.jpg
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(gt)
+library(readxl)
+library(dplyr)
+theme_set(theme_classic())
+
+scooby_doo_dt <- read_excel("/Volumes/Important /R Programming/Scooby.xlsx")
+```
+
+---
+
+## {background-image="scooby_background.jpg"}
+
+In this presentation we will analyze data collected by PLUMMYE about "every Scooby-Doo episode and movie's various variables". The dataset was featured by Tidy Tuesday and is available on Kaggle:  
+https://www.kaggle.com/datasets/williamschooleman/scoobydoo-complete
+
+My goal is to award **Most Likely To…** certificates to Scooby Doo and the gang based on data.
+
+---
+
+## The Award for Most Likely to Be Kidnapped…Goes to Daphnie
+
+:::: {.columns}
+::: {.column width="30%"}
+```{r}
+captured_long_data <- scooby_doo_dt |>
+  pivot_longer(
+    cols = starts_with("captured_"),
+    names_to = "character",
+    values_to = "kidnapped"
+  )
+
+captured_data <- captured_long_data |> 
+  filter(kidnapped == TRUE)
+
+most_kidnapped <- captured_data |>
+  group_by(character) |>
+  summarise(n = n(), .groups = "drop") |>
+  arrange(desc(n))
+
+most_kidnapped |> gt()
+```
+:::
+
+::: {.column width="70%"}
+```{r}
+#| fig-height: 6
+ggplot(most_kidnapped, aes(x = character, y = n, fill = character)) +
+  geom_col() +
+  geom_text(aes(label = n), nudge_y = 1.5) +
+  scale_fill_brewer(palette = "Dark2") +
+  theme_minimal() +
+  labs(title = "Number of Times Each Character is Kidnapped",
+       x = "Character",
+       y = "Count")
+```
+:::
+::::
+
+---
+
+## The Award for Most Likely To Unmask the Villain…Goes to Fred
+
+:::: {.columns}
+::: {.column width="30%"}
+```{r}
+long_data <- scooby_doo_dt |> 
+  pivot_longer(
+    cols = starts_with("unmask_"),
+    names_to = "character",
+    values_to = "unmasked"
+  )
+
+unmasked_data <- long_data |> 
+  filter(unmasked == TRUE)
+
+most_unmasked <- unmasked_data |> 
+  group_by(character) |> 
+  summarise(n = n(), .groups = "drop") |> 
+  arrange(desc(n))
+
+most_unmasked |> gt()
+```
+:::
+
+::: {.column width="70%"}
+```{r}
+#| fig-height: 6
+ggplot(most_unmasked, aes(x = character, y = n, fill = character)) +
+  geom_col() +
+  geom_text(aes(label = n), nudge_y = 1.5) +
+  scale_fill_brewer(palette = "Dark2") +
+  theme_minimal() +
+  labs(title = "Number of Times Each Character Unmasks a Villain",
+       x = "Character",
+       y = "Count")
+```
+:::
+::::
+
+---
+
+## The Award for Most Likely to Offer Scooby Snacks…Goes to Daphnie
+
+:::: {.columns}
+::: {.column width="30%"}
+```{r}
+snacks_long_data <- scooby_doo_dt |>
+  pivot_longer(
+    cols = starts_with("snack_"),
+    names_to = "character",
+    values_to = "snacked"
+  )
+
+snacking_data <- snacks_long_data |> 
+  filter(snacked == TRUE)
+
+most_snacks_offered <- snacking_data |>
+  group_by(character) |>
+  summarise(n = n(), .groups = "drop") |>
+  arrange(desc(n))
+
+most_snacks_offered |> gt()
+```
+:::
+
+::: {.column width="70%"}
+```{r}
+ggplot(most_snacks_offered, aes(x = character, y = n, fill = character)) +
+  geom_col() +
+  geom_text(aes(label = n), nudge_y = 1.5) +
+  scale_fill_brewer(palette = "Dark2") +
+  theme_minimal() +
+  labs(title = "Number of Times Each Character Offers Scooby a Snack",
+       x = "Character",
+       y = "Count")
+```
+:::
+::::
